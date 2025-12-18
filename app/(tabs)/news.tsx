@@ -62,8 +62,16 @@ export default function NewsScreen() {
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
+          backgroundColor: theme.background,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
+          elevation: 3,
+          zIndex: 1,
         }}
       >
+
         <Text style={{ fontSize: 18, fontWeight: '600', color: theme.text }}>
           {city} • City Pulse
         </Text>
@@ -77,7 +85,7 @@ export default function NewsScreen() {
         >
           <TouchableOpacity
             onPress={toggleTheme}
-            style={{ marginTop: 2 }} // 🔑 tiny vertical alignment fix
+            style={{ marginTop: 2 }}
           >
             <Ionicons
               name={themeMode === 'dark' ? 'sunny-outline' : 'moon-outline'}
@@ -107,6 +115,7 @@ export default function NewsScreen() {
       <FlatList
         data={items}
         keyExtractor={(item) => item.url}
+        style={{ backgroundColor: theme.background, marginTop: 4 }}
         refreshControl={
           <RefreshControl refreshing={loading} onRefresh={load} />
         }
@@ -124,7 +133,7 @@ export default function NewsScreen() {
             {item.image && (
               <Image
                 source={{ uri: item.image }}
-                style={{ width: '100%', height: 180, borderRadius: 8 }}
+                style={{ width: '100%', height: 180, borderRadius: 8, marginBottom: 8 }}
               />
             )}
 

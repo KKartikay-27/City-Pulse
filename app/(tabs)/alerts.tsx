@@ -1,20 +1,19 @@
 import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import React, { useMemo } from 'react';
 import { FlatList, SafeAreaView, Text, View } from 'react-native';
 import { useApp } from '../../src/context/AppContext';
 import { alerts } from '../../src/data/alerts';
 
 export default function EmergencyAlertsScreen() {
-  const { city } = useApp();
-  const colorScheme = useColorScheme();
-  const theme = Colors[colorScheme ?? 'light'];
+  const { city, themeMode } = useApp(); // use themeMode from context
+  const theme = Colors[themeMode];
+
   const data = useMemo(() => alerts.filter(a => !a.city || a.city === city), [city]);
 
   const colorFor = (sev: string) => {
-    if (sev === 'critical') return colorScheme === 'dark' ? '#4a1f1f' : '#fdecea';
-    if (sev === 'warning') return colorScheme === 'dark' ? '#3d2a1a' : '#fff4e5';
-    return colorScheme === 'dark' ? '#1a2332' : '#ecf5ff';
+    if (sev === 'critical') return themeMode === 'dark' ? '#4a1f1f' : '#fdecea';
+    if (sev === 'warning') return themeMode === 'dark' ? '#3d2a1a' : '#fff4e5';
+    return themeMode === 'dark' ? '#1a2332' : '#ecf5ff';
   };
   const borderFor = (sev: string) => {
     if (sev === 'critical') return '#e53935';
@@ -37,17 +36,16 @@ export default function EmergencyAlertsScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
       <FlatList
-        contentContainerStyle={{ padding: 12, gap: 12 }}
         data={data}
         keyExtractor={(i) => i.id}
-        style={{ backgroundColor: theme.background }}
+        contentContainerStyle={{ padding: 12, gap: 12 }}
         renderItem={({ item }) => (
           <View style={{
             padding: 12,
             borderWidth: 1,
             borderColor: borderFor(item.severity),
-            backgroundColor: colorFor(item.severity),
             borderRadius: 10,
+            backgroundColor: colorFor(item.severity),
           }}>
             <Text style={{ fontWeight: '700', color: theme.text }}>{item.title}</Text>
             <Text style={{ marginTop: 4, color: theme.text, opacity: 0.9 }}>{item.description}</Text>

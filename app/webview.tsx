@@ -1,131 +1,90 @@
-import * as WebBrowser from 'expo-web-browser';
-import Constants from 'expo-constants';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Text, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import * as WebBrowser from 'expo-web-browser';
 
-// Check if we're in Expo Go (WebView doesn't work in Expo Go)
-const isExpoGo = Constants.executionEnvironment === 'storeClient';
+const isExpoGo = Platform.OS !== 'web' && process.env.EXPO_RUNTIME === 'storeClient';
 
 export default function NewsWebViewScreen() {
   const params = useLocalSearchParams<{ url: string }>();
   const url = Array.isArray(params.url) ? params.url[0] : params.url;
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Handle web platform with expo-web-browser
+  // Open in browser for web
   useEffect(() => {
     if (Platform.OS === 'web' && url) {
-      setLoading(false);
-      WebBrowser.openBrowserAsync(url).catch((err) => {
-        setError('Failed to open article in browser');
-        console.error('WebBrowser error:', err);
-      });
+      WebBrowser.openBrowserAsync(url).catch(console.error);
     }
   }, [url]);
 
   if (!url) {
     return (
-      <SafeAreaView style={{ flex: 1 }}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-          <Text style={{ fontSize: 16, color: '#e63946' }}>No URL provided</Text>
-        </View>
+      <SafeAreaView style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+        <Text style={{ fontSize: 16, color: '#e63946' }}>No URL provided</Text>
       </SafeAreaView>
     );
   }
 
-  // For web platform
-  if (Platform.OS === 'web') {
+  // For web or Expo Go fallback
+  if (Platform.OS === 'web' || isExpoGo) {
     return (
-      <SafeAreaView style={{ flex: 1 }}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-          <Text style={{ fontSize: 18, fontWeight: '600', textAlign: 'center', marginBottom: 12 }}>
-            Opening article in your browser...
-          </Text>
-          <Text style={{ fontSize: 14, opacity: 0.7, textAlign: 'center', marginBottom: 24 }}>
-            WebView is not supported on web platform. Click below to open the article:
-          </Text>
-          <TouchableOpacity
-            onPress={async () => {
-              try {
-                await WebBrowser.openBrowserAsync(url);
-              } catch (err) {
-                // Fallback to Linking if WebBrowser fails
-                Linking.openURL(url).catch(console.error);
-              }
-            }}
-            style={{
-              backgroundColor: '#0a7ea4',
-              paddingHorizontal: 24,
-              paddingVertical: 12,
-              borderRadius: 8,
-            }}
-          >
-            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>Open Article</Text>
-          </TouchableOpacity>
-          <Text
-            style={{ fontSize: 12, color: '#0a7ea4', marginTop: 16, textDecorationLine: 'underline' }}
-            onPress={() => Linking.openURL(url)}
-          >
-            {url.length > 50 ? `${url.substring(0, 50)}...` : url}
-          </Text>
-        </View>
+      <SafeAreaView style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#f5f5f5' }}>
+        <Text style={{ fontSize: 18, fontWeight: '600', textAlign: 'center', marginBottom: 12 }}>
+          Opening article in your browser...
+        </Text>
+        <TouchableOpacity
+          onPress={async () => {
+            try {
+              await WebBrowser.openBrowserAsync(url);
+            } catch {
+              Linking.openURL(url).catch(console.error);
+            }
+          }}
+          style={{
+            backgroundColor: '#0a7ea4',
+            paddingVertical: 12,
+            paddingHorizontal: 24,
+            borderRadius: 8,
+          }}
+        >
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>Open Article</Text>
+        </TouchableOpacity>
+        <Text
+          style={{ fontSize: 12, color: '#0a7ea4', marginTop: 16, textDecorationLine: 'underline', textAlign: 'center' }}
+          onPress={() => Linking.openURL(url)}
+        >
+          {url.length > 50 ? `${url.substring(0, 50)}...` : url}
+        </Text>
       </SafeAreaView>
     );
   }
 
-  // For native platforms in Expo Go - open in browser
-  if (isExpoGo) {
-    return (
-      <SafeAreaView style={{ flex: 1 }}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-          <Text style={{ fontSize: 18, fontWeight: '600', textAlign: 'center', marginBottom: 12 }}>
-            Opening article in browser...
-          </Text>
-          <Text style={{ fontSize: 14, opacity: 0.7, textAlign: 'center', marginBottom: 24 }}>
-            WebView is not available in Expo Go. Opening in external browser instead.
-          </Text>
-          <TouchableOpacity
-            onPress={async () => {
-              try {
-                await WebBrowser.openBrowserAsync(url);
-              } catch (err) {
-                Linking.openURL(url).catch(console.error);
-              }
-            }}
-            style={{
-              backgroundColor: '#0a7ea4',
-              paddingHorizontal: 24,
-              paddingVertical: 12,
-              borderRadius: 8,
-            }}
-          >
-            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>Open Article</Text>
-          </TouchableOpacity>
-          <Text
-            style={{ fontSize: 12, color: '#0a7ea4', marginTop: 16, textDecorationLine: 'underline' }}
-            onPress={() => Linking.openURL(url)}
-          >
-            {url.length > 50 ? `${url.substring(0, 50)}...` : url}
-          </Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  // For native builds with WebView support
+  // Native WebView for standalone iOS/Android
   const WebView = require('react-native-webview').default;
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
       <View style={{ flex: 1 }}>
         {loading && (
-          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', zIndex: 1 }}>
-            <ActivityIndicator size="large" />
+          <View style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: 'rgba(255,255,255,0.9)',
+            zIndex: 10,
+          }}>
+            <ActivityIndicator size="large" color="#0a7ea4" />
           </View>
         )}
         {error && (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}>
             <Text style={{ fontSize: 16, color: '#e63946', textAlign: 'center' }}>{error}</Text>
           </View>
         )}
@@ -142,6 +101,7 @@ export default function NewsWebViewScreen() {
             setError(`Failed to load page: ${nativeEvent.description || 'Unknown error'}`);
             setLoading(false);
           }}
+          style={{ flex: 1 }}
         />
       </View>
     </SafeAreaView>

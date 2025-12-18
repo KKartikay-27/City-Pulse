@@ -1,15 +1,13 @@
 import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { FlatList, Image, Text, TouchableOpacity, View } from 'react-native';
 import { useApp } from '../../src/context/AppContext';
 
 export default function BookmarksScreen() {
-  const { bookmarks, toggleBookmark } = useApp();
+  const { bookmarks, toggleBookmark, themeMode } = useApp(); // use themeMode from context
   const router = useRouter();
-  const colorScheme = useColorScheme();
-  const theme = Colors[colorScheme ?? 'light'];
+  const theme = Colors[themeMode]; // replace useColorScheme()
 
   if (bookmarks.length === 0) {
     return (
@@ -23,27 +21,25 @@ export default function BookmarksScreen() {
     <FlatList
       data={bookmarks}
       keyExtractor={(item) => item.url}
-      style={{ backgroundColor: theme.background }}
+      contentContainerStyle={{ padding: 12, gap: 12, backgroundColor: theme.background }}
       renderItem={({ item }) => (
         <TouchableOpacity
           onPress={() => router.push({ pathname: '/webview', params: { url: item.url } })}
           style={{
             padding: 12,
+            borderRadius: 8,
             borderBottomWidth: 1,
-            borderBottomColor: colorScheme === 'dark' ? '#333' : '#eee',
-            gap: 8,
+            borderBottomColor: themeMode === 'dark' ? '#333' : '#eee',
             backgroundColor: theme.background,
           }}
         >
-          {item.image ? (
-            <Image source={{ uri: item.image }} style={{ width: '100%', height: 180, borderRadius: 8 }} />
-          ) : null}
-          <Text style={{ fontWeight: '700', color: theme.text }}>{item.title}</Text>
+          {item.image && <Image source={{ uri: item.image }} style={{ width: '100%', height: 180, borderRadius: 8 }} />}
+          <Text style={{ fontWeight: '700', color: theme.text, marginTop: 6 }}>{item.title}</Text>
           <Text numberOfLines={2} style={{ color: theme.text, opacity: 0.7 }}>{item.description}</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
             <Text style={{ color: theme.text, opacity: 0.6, fontSize: 12 }}>{item.source}</Text>
             <TouchableOpacity onPress={() => toggleBookmark(item)}>
-              <Text style={{ color: '#e63946' }}>Remove</Text>
+              <Text style={{ color: '#e63946', fontWeight: '600' }}>Remove</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>

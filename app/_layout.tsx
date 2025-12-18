@@ -12,60 +12,27 @@ function RootStack() {
   const { themeMode } = useApp();
   const theme = Colors[themeMode];
 
-  // 🔑 Navigation theme synced with app theme
   const navTheme =
     themeMode === 'dark'
-      ? {
-          ...DarkTheme,
-          colors: {
-            ...DarkTheme.colors,
-            background: theme.background,
-            card: theme.background,
-            text: theme.text,
-            border: 'transparent',
-          },
-        }
-      : {
-          ...DefaultTheme,
-          colors: {
-            ...DefaultTheme.colors,
-            background: theme.background,
-            card: theme.background,
-            text: theme.text,
-            border: '#e5e5e5',
-          },
-        };
+      ? { ...DarkTheme, colors: { ...DarkTheme.colors, background: theme.background, card: theme.background, text: theme.text } }
+      : { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: theme.background, card: theme.background, text: theme.text } };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
       <ThemeProvider value={navTheme}>
         <Stack
           screenOptions={{
-            headerStyle: {
-              backgroundColor: theme.background,
-            },
+            headerStyle: { backgroundColor: theme.background },
             headerTintColor: theme.text,
             headerShadowVisible: false,
-            contentStyle: {
-              backgroundColor: theme.background,
-            },
+            contentStyle: { backgroundColor: theme.background },
           }}
         >
-          <Stack.Screen
-            name="(tabs)"
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="city"
-            options={{ title: 'Select City' }}
-          />
-          <Stack.Screen
-            name="webview"
-            options={{ title: 'Article' }}
-          />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="city" options={{ title: 'Select City' }} />
+          <Stack.Screen name="webview" options={{ title: 'Article' }} />
         </Stack>
 
-        {/* Status bar color */}
         <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
       </ThemeProvider>
     </SafeAreaView>
