@@ -11,8 +11,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
+import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../../src/context/AppContext';
 import { fetchCityNews, News } from '../../src/services/newsApi';
 
@@ -55,48 +55,6 @@ export default function NewsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      {/* Header */}
-      <View
-        style={{
-          padding: 12,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          backgroundColor: theme.background,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.1,
-          shadowRadius: 4,
-          elevation: 3,
-          zIndex: 1,
-        }}
-      >
-
-        <Text style={{ fontSize: 18, fontWeight: '600', color: theme.text }}>
-          {city} • City Pulse
-        </Text>
-
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 14,
-          }}
-        >
-          <TouchableOpacity
-            onPress={toggleTheme}
-            style={{ marginTop: 2 }}
-          >
-            <Ionicons
-              name={themeMode === 'dark' ? 'sunny-outline' : 'moon-outline'}
-              size={22}
-              color={theme.tint}
-            />
-          </TouchableOpacity>
-
-          <Button title="City" onPress={() => router.push('/city')} />
-        </View>
-      </View>
 
       {/* Loading */}
       {loading && items.length === 0 && (
@@ -111,7 +69,17 @@ export default function NewsScreen() {
         </View>
       )}
 
-      {/* List */}
+      {/* Empty */}
+      {!loading && !error && items.length === 0 && (
+        <View style={{ alignItems: 'center', marginTop: 20 }}>
+          <Text style={{ color: theme.text, opacity: 0.7 }}>
+            No news found for {city}.
+          </Text>
+          <Button title="Refresh" onPress={load} />
+        </View>
+      )}
+
+      {/* News List */}
       <FlatList
         data={items}
         keyExtractor={(item) => item.url}
@@ -145,13 +113,7 @@ export default function NewsScreen() {
               {item.description}
             </Text>
 
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                marginTop: 6,
-              }}
-            >
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
               <Text style={{ fontSize: 12, opacity: 0.6, color: theme.text }}>
                 {item.source}
               </Text>

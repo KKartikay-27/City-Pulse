@@ -1,6 +1,6 @@
 import { Colors } from '@/constants/theme';
 import React, { useMemo } from 'react';
-import { FlatList, SafeAreaView, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import { useApp } from '../../src/context/AppContext';
 import { alerts } from '../../src/data/alerts';
 
@@ -23,18 +23,18 @@ export default function EmergencyAlertsScreen() {
 
   if (data.length === 0) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
+      <View style={{ flex: 1, backgroundColor: theme.background }}>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
           <Text style={{ fontSize: 16, color: theme.text, opacity: 0.7 }}>
             No alerts for {city} at this time.
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
       <FlatList
         data={data}
         keyExtractor={(i) => i.id}
@@ -55,6 +55,6 @@ export default function EmergencyAlertsScreen() {
           </View>
         )}
       />
-    </SafeAreaView>
+    </View>
   );
 }

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Text, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import * as WebBrowser from 'expo-web-browser';
 
 const isExpoGo = Platform.OS !== 'web' && process.env.EXPO_RUNTIME === 'storeClient';
@@ -22,16 +21,16 @@ export default function NewsWebViewScreen() {
 
   if (!url) {
     return (
-      <SafeAreaView style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}>
         <Text style={{ fontSize: 16, color: '#e63946' }}>No URL provided</Text>
-      </SafeAreaView>
+      </View>
     );
   }
 
   // For web or Expo Go fallback
   if (Platform.OS === 'web' || isExpoGo) {
     return (
-      <SafeAreaView style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#f5f5f5' }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#f5f5f5' }}>
         <Text style={{ fontSize: 18, fontWeight: '600', textAlign: 'center', marginBottom: 12 }}>
           Opening article in your browser...
         </Text>
@@ -58,7 +57,7 @@ export default function NewsWebViewScreen() {
         >
           {url.length > 50 ? `${url.substring(0, 50)}...` : url}
         </Text>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -66,7 +65,7 @@ export default function NewsWebViewScreen() {
   const WebView = require('react-native-webview').default;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
+    <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <View style={{ flex: 1 }}>
         {loading && (
           <View style={{
@@ -104,6 +103,6 @@ export default function NewsWebViewScreen() {
           style={{ flex: 1 }}
         />
       </View>
-    </SafeAreaView>
+    </View>
   );
 }

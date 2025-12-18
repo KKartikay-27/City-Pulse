@@ -4,7 +4,6 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import 'react-native-reanimated';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-
 import { Colors } from '@/constants/theme';
 import { AppProvider, useApp } from '../src/context/AppContext';
 
